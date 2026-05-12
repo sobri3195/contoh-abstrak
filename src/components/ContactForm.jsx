@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const emptyForm = {
   nama: '',
@@ -7,24 +7,21 @@ const emptyForm = {
   alamat: '',
 };
 
+function getInitialForm(selectedContact) {
+  if (!selectedContact) return emptyForm;
+
+  return {
+    nama: selectedContact.nama || '',
+    email: selectedContact.email || '',
+    no_hp: selectedContact.no_hp || '',
+    alamat: selectedContact.alamat || '',
+  };
+}
+
 export default function ContactForm({ selectedContact, isSubmitting, onCancel, onSubmit }) {
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(() => getInitialForm(selectedContact));
 
   const isEditing = Boolean(selectedContact?.id);
-
-  useEffect(() => {
-    if (selectedContact) {
-      setForm({
-        nama: selectedContact.nama || '',
-        email: selectedContact.email || '',
-        no_hp: selectedContact.no_hp || '',
-        alamat: selectedContact.alamat || '',
-      });
-      return;
-    }
-
-    setForm(emptyForm);
-  }, [selectedContact]);
 
   function handleChange(event) {
     const { name, value } = event.target;

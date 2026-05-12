@@ -121,6 +121,21 @@ npm run dev
 
 Buka URL lokal yang ditampilkan Vite, biasanya `http://localhost:5173`.
 
+### Jika muncul error `VITE_GAS_API_URL belum diatur`
+
+Error ini berarti Vite belum menemukan URL Google Apps Script di environment variable frontend. Ikuti langkah berikut:
+
+1. Pastikan file bernama tepat `.env.local` berada di root project, sejajar dengan `package.json`.
+2. Isi file tersebut dengan URL Web App Google Apps Script yang berakhiran `/exec`:
+
+   ```env
+   VITE_GAS_API_URL=https://script.google.com/macros/s/DEPLOYMENT_ID/exec
+   ```
+
+3. Jangan memakai tanda kutip kecuali URL memang membutuhkannya, dan jangan menambahkan spasi sebelum atau sesudah `=`.
+4. Hentikan development server, lalu jalankan ulang `npm run dev` karena Vite membaca ulang `.env.local` saat server dimulai.
+5. Jika menjalankan hasil build production, pastikan environment variable sudah diisi sebelum menjalankan `npm run build`.
+
 ## 4. Deploy frontend ke Vercel
 
 1. Push project ini ke GitHub/GitLab/Bitbucket.

@@ -1,4 +1,6 @@
-const API_URL = import.meta.env.VITE_GAS_API_URL;
+export const API_URL = import.meta.env.VITE_GAS_API_URL;
+
+export const isApiConfigured = Boolean(API_URL);
 
 async function request(action, payload = {}) {
   if (!API_URL) {
