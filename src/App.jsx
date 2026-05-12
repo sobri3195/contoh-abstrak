@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react';
 import ContactForm from './components/ContactForm.jsx';
 import ContactTable from './components/ContactTable.jsx';
-import { createContact, deleteContact, getContacts, updateContact } from './services/api.js';
+import SetupGuide from './components/SetupGuide.jsx';
+import { createContact, deleteContact, getContacts, isApiConfigured, updateContact } from './services/api.js';
 
 export default function App() {
   const [contacts, setContacts] = useState([]);
   const [selectedContact, setSelectedContact] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(isApiConfigured);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
-  async function loadContacts() {
-    setIsLoading(true);
-    setMessage({ type: '', text: '' });
+  async function loadContacts({ showLoading = true, clearMessage = true } = {}) {
+    if (showLoading) {
+      setIsLoading(true);
+    }
+
+    if (clearMessage) {
+      setMessage({ type: '', text: '' });
+    }
 
     try {
       const data = await getContacts();
@@ -20,12 +26,27 @@ export default function App() {
     } catch (error) {
       setMessage({ type: 'error', text: error.message });
     } finally {
-      setIsLoading(false);
+      if (showLoading) {
+        setIsLoading(false);
+      }
     }
   }
 
   useEffect(() => {
-    loadContacts();
+    async function loadInitialContacts() {
+      try {
+        const data = await getContacts();
+        setContacts(data);
+      } catch (error) {
+        setMessage({ type: 'error', text: error.message });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    if (isApiConfigured) {
+      loadInitialContacts();
+    }
   }, []);
 
   async function handleSubmit(formData) {
@@ -93,20 +114,25 @@ export default function App() {
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-[420px_1fr]">
-          <ContactForm
-            selectedContact={selectedContact}
-            isSubmitting={isSubmitting}
-            onCancel={() => setSelectedContact(null)}
-            onSubmit={handleSubmit}
-          />
-          <ContactTable
-            contacts={contacts}
-            isLoading={isLoading}
-            onEdit={setSelectedContact}
-            onDelete={handleDelete}
-          />
-        </div>
+        {!isApiConfigured ? (
+          <SetupGuide />
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-[420px_1fr]">
+            <ContactForm
+              key={selectedContact?.id || 'new-contact'}
+              selectedContact={selectedContact}
+              isSubmitting={isSubmitting}
+              onCancel={() => setSelectedContact(null)}
+              onSubmit={handleSubmit}
+            />
+            <ContactTable
+              contacts={contacts}
+              isLoading={isLoading}
+              onEdit={setSelectedContact}
+              onDelete={handleDelete}
+            />
+          </div>
+        )}
       </div>
     </main>
   );
